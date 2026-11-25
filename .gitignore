@@ -6,3 +6,7 @@ Thumbs.db
 ConexaoLocal.txt
 .playwright-cli/
 .env.isolado
+.env.*
+!.env.example
+.vercel/
+public/

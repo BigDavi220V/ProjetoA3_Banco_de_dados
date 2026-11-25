@@ -38,6 +38,20 @@ docs/       arquitetura do banco, DER, normalização 3FN, dicionário, guia da 
 
 Comece pela [documentação](docs/README.md).
 
+## Publicação na Vercel
+
+Na raiz, execute `npm ci`, `npm test`, `npm run check` e `npm run build`.
+O arquivo `app.js` exporta a API Express; o build copia o frontend para
+`public/`, servido pela CDN da Vercel. `vercel.json` configura a publicação.
+Para executar localmente com o ambiente existente: `cd backend && npm start`.
+
+Configure as variáveis de ambiente no projeto Vercel, sem enviar `.env`
+ao GitHub. Use um `JWT_SECRET` exclusivo do ambiente publicado.
+O código atual usa SQL Server: MongoDB ainda não está integrado, e adicionar
+uma `MONGODB_URI` por si só não adapta os repositories, transações e regras SQL.
+Enquanto o banco não for configurado, as telas podem ser acessadas, mas login,
+cadastros e relatórios dependem da conexão; `/api/health` retorna HTTP 503.
+
 ## Entregas do edital → onde estão
 
 | Entrega | Local |
