@@ -1,0 +1,73 @@
+{
+  "title": "A3 — Caderneta Digital da Criança",
+  "subtitle": "Arquitetura MongoDB para inteligência e continuidade do cuidado",
+  "slides": [
+    {
+      "part": 1,
+      "presenter": "Integrante 1",
+      "title": "Introdução e objetivo",
+      "headline": "Do papel ao acompanhamento inteligente",
+      "bullets": ["Informação organizada", "Continuidade do cuidado", "Demonstração sintética"],
+      "sourceImages": ["../docs/img/tela-inicio.png"],
+      "notes": "A caderneta em papel é importante, mas pode ficar desatualizada, ser perdida e dificultar o acompanhamento entre unidades. Nossa proposta foi criar uma Caderneta Digital da Criança. Ela recebe informações do sistema oficial e organiza esses dados em painéis, monitoramentos e resumos. A aplicação ajuda a equipe a enxergar pendências e acompanhar cada criança com mais continuidade. É importante deixar claro que o sistema não substitui prontuário, avaliação profissional ou diagnóstico. Ele funciona como uma camada complementar de inteligência. Nesta apresentação usamos somente dados fictícios, preparados para demonstrar os fluxos sem expor informações reais de pacientes.",
+      "emergency": "Criamos uma camada digital para organizar dados e apoiar o acompanhamento infantil.",
+      "transition": "Agora vamos mostrar como as partes técnicas trabalham juntas."
+    },
+    {
+      "part": 2,
+      "presenter": "Integrante 2",
+      "title": "Arquitetura e MongoDB Atlas",
+      "headline": "Uma camada complementar, não substituta",
+      "bullets": ["Next.js na interface", "FastAPI processa eventos", "MongoDB preserva histórico"],
+      "sourceImages": ["../docs/img/tela-inicio.png"],
+      "notes": "A arquitetura possui quatro partes. O sistema de origem continua responsável pelos registros oficiais. Ele envia eventos em JSON pela internet para uma API desenvolvida com FastAPI. A API valida, normaliza e transforma esses eventos em informações úteis. A interface foi construída com Next.js e consulta a mesma API, sem receber a senha do banco. A persistência usa MongoDB Atlas, na base exclusiva chamada caderneta_digital. Essa base é documental e foi escolhida para armazenar eventos, projeções e históricos com flexibilidade. Outros bancos permanecem intactos. Portanto, a solução não remove o SQL Server anterior: ela acrescenta uma camada moderna de consulta e acompanhamento.",
+      "emergency": "Origem envia eventos, FastAPI valida, MongoDB armazena e Next.js apresenta.",
+      "transition": "Com a arquitetura entendida, veremos como os documentos ficam organizados."
+    },
+    {
+      "part": 3,
+      "presenter": "Integrante 3",
+      "title": "Coleções e modelagem documental",
+      "headline": "Documentos ligados por identificadores estáveis",
+      "bullets": ["Eventos e recebimentos", "Projeção da criança", "Monitoramento e auditoria"],
+      "sourceImages": ["../docs/img/der.png"],
+      "notes": "No MongoDB não trabalhamos com tabelas e chaves estrangeiras como no modelo relacional. Usamos coleções de documentos. A coleção eventos_integracao guarda o evento consolidado, enquanto recebimentos_integracao preserva tentativas, duplicidades e correções. A coleção criancas mantém uma projeção atual para leitura rápida. Monitoramentos registra pendências operacionais; resumos_alta guarda documentos gerados; auditoria registra ações; usuarios controla perfis; e regras_monitoramento define prazos aprovados. Os documentos são conectados por identificadores estáveis, como event_id, child_external_id e source_system. Índices únicos impedem duplicações. Se um evento corrigido chegar, o histórico permanece preservado e a projeção mais nova é atualizada.",
+      "emergency": "Coleções guardam eventos, projeções e histórico sem duplicar informações.",
+      "transition": "Esses documentos só entram e saem por uma API protegida."
+    },
+    {
+      "part": 4,
+      "presenter": "Integrante 4",
+      "title": "API, integração e segurança",
+      "headline": "Acesso separado para sistemas e pessoas",
+      "bullets": ["X-API-Key na integração", "Sessão HttpOnly", "Perfis e auditoria"],
+      "sourceImages": ["../docs/img/tela-triagens.png"],
+      "notes": "A integração e o acesso humano usam proteções diferentes. O sistema de origem envia eventos com uma X-API-Key. Já os usuários entram pela interface e recebem uma sessão assinada em cookie HttpOnly. Existem perfis de administrador, profissional e leitura, cada um com permissões específicas. Os dados recebidos passam por validação de esquema antes de chegar ao MongoDB. Reenvios iguais são idempotentes, então não criam duplicidade. Correções preservam notas e histórico. Senhas são armazenadas com salt e hash, nunca em texto puro. As variáveis com credenciais ficam fora do Git. Além disso, ações importantes são registradas na auditoria para identificar usuário, horário e alteração realizada.",
+      "emergency": "Integração, usuários e credenciais têm controles separados e auditáveis.",
+      "transition": "Agora vamos enxergar esses recursos funcionando nas telas."
+    },
+    {
+      "part": 5,
+      "presenter": "Integrante 5",
+      "title": "Demonstração do sistema",
+      "headline": "Do evento recebido à decisão operacional",
+      "bullets": ["Painel e indicadores", "Criança e triagens", "Relatórios e auditoria"],
+      "sourceImages": ["../docs/img/tela-inicio.png", "../docs/img/tela-consulta.png", "../docs/img/tela-relatorios.png", "../docs/img/tela-triagens.png"],
+      "notes": "Na demonstração começamos pelo login e pelo painel principal. Ele apresenta indicadores calculados com os eventos recebidos. Depois abrimos a lista de crianças e a linha do tempo de uma criança fictícia. Na central de monitoramento mostramos uma pendência e sua atualização. Também exibimos triagens, consultas e o resumo digital de alta. A área de integração mostra o formato dos eventos JSON. Por último, o administrador pode consultar a auditoria. Um cuidado importante: ausência de evento significa apenas que nenhuma informação foi recebida. Não significa que o procedimento deixou de acontecer. As prioridades servem para organização do trabalho e não representam diagnóstico clínico.",
+      "emergency": "A interface transforma eventos em painel, acompanhamento e histórico auditável.",
+      "transition": "Finalizamos mostrando como verificamos a qualidade da entrega."
+    },
+    {
+      "part": 6,
+      "presenter": "Integrante 6",
+      "title": "Testes e conclusão",
+      "headline": "Validado para demonstrar, não para diagnosticar",
+      "bullets": ["14 testes automatizados", "Build de produção", "Outros bancos preservados"],
+      "sourceImages": ["../docs/img/tela-relatorios.png"],
+      "notes": "A versão MongoDB possui testes automatizados para autenticação, idempotência, correções, filtros, regras, usuários, resumos e dados de demonstração. O seed usa identificadores fixos, pode ser repetido e foi testado para não escrever em sample_mflix ou em outros bancos. Também executamos a verificação do TypeScript e o build de produção da interface. A base configurada para a aplicação é caderneta_digital. O resultado é uma arquitetura funcional para demonstração acadêmica, com interface, API, persistência documental, histórico e segurança. Como próximo passo, um uso real exigiria aprovação clínica, políticas de LGPD, retenção, infraestrutura autorizada e validação com profissionais de saúde.",
+      "emergency": "Testamos os fluxos críticos e preservamos segurança, histórico e outros bancos.",
+      "transition": "Obrigado. Estamos disponíveis para perguntas sobre arquitetura, MongoDB e demonstração."
+    }
+  ]
+}
+
