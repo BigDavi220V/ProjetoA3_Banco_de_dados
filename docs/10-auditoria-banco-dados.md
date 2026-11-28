@@ -87,15 +87,70 @@ Correção: se for base de estudo e demonstração, `ALTER DATABASE CadernetaDig
 7. Procedures devolvem erro de negócio com mensagem em português (`THROW 50000, N'Informe o motivo do cancelamento.', 1`), não erro de SQL cru, e `sp_registrar_consulta` fecha o agendamento como REALIZADO na mesma transação.
 8. Nenhuma inconsistência nos dados reais da carga: as nove checagens clínicas rodaram com zero achados.
 
-## 5. Próximos passos recomendados
+## 5. Auditoria de código (programabilidade, DML e DQL)
+
+Feita por dois auditores especialistas em paralelo e **verificada por mim** item por item. Onde está escrito "confirmado em teste", houve execução real contra a base; onde está "verificado no código", houve leitura da linha citada.
+
+### Achados de procedimento e trigger
+
+**C1 (alto, confirmado em teste): trigger conclui o agendamento de outra criança.**
+`02_programabilidade/04_triggers.sql:37-41` faz `JOIN inserted i ON i.agendamento_id = a.agendamento_id`, sem comparar a criança. Teste: criei agendamento para a criança A e inseri consulta da criança B apontando para esse agendamento. O INSERT foi aceito e o agendamento de A virou `REALIZADO`. A procedure protege o caso (`03_procedures.sql:167-171`), o trigger não, e ele é a última barreira para escrita fora da API.
+
+**C2 (alto, confirmado em teste): consulta da 1ª semana quebra com erro de constraint.**
+`03_procedures.sql:144-146` deixa peso, comprimento e perímetro com `= NULL`, mas o DDL exige as três para `PRIMEIRA_SEMANA` (`09_tabelas_atendimento.sql:94-95`). Teste: a procedure devolveu **erro 547** (texto técnico da constraint), não um erro de negócio, e como ela liga `XACT_ABORT ON`, a transação do chamador fica inutilizável (erro 3930). Hoje só a camada Node segura a regra.
+
+**C3 (médio, verificado no código): falta validação de habilitação do profissional.**
+`sp_agendar_consulta` recusa profissional fora da especialidade com `THROW 50012` (`03_procedures.sql:54-60`). `sp_registrar_consulta` valida criança ativa, agendamento em aberto e JSON, e não valida isso: consulta pode ser assinada por profissional de outra especialidade ou inativo.
+
+**C4 (médio, verificado no código): a regra de data não vale para `atendimento.consulta`.**
+Os triggers de data cobrem alta (`04_triggers.sql:47`), triagem (`:60`) e vacina (`:73`), e não cobrem a tabela mais usada. `consulta.data_consulta` também não tem CHECK de data futura. Resultado: consulta antes do nascimento ou no futuro entra por qualquer caminho que não a tela.
+
+**C5 (médio, verificado no código): triggers de validação sem `SET XACT_ABORT ON`.**
+`04_triggers.sql:52`, `:65` e `:78` têm `SET NOCOUNT ON` e não têm `XACT_ABORT`. O `THROW` desfaz o comando, não a transação do chamador.
+
+**C6 (baixo, confirmado em teste): JSON de sinais incompleto gera erro 515.**
+`03_procedures.sql:196-201` valida só `ISJSON`. Teste com `[{"sinal_alerta_id":1}]`, sem `presente`: erro 515 (NULL em coluna NOT NULL), mensagem técnica. Item sem `sinal_alerta_id` seria descartado em silêncio pelo modo lax do `OPENJSON`.
+
+### Achados de consulta e carga
+
+**C7 (alto, verificado no código e confirmado na execução): Q1 não usa o índice da agenda.** `04_dql/01_consultas_operacionais.sql:31` filtra com `CAST(a.data_hora AS DATE) = CAST(GETDATE() AS DATE)`, predicado não SARGable; o índice `ix_agendamento_data` (`10_indices.sql:31`) não pode ser usado para seek na tela mais usada. Correção: intervalo semiaberto.
+
+**C8 (médio, verificado no código): Q13 agrupa sem a gestação.** `04_dql/02_consultas_gerenciais.sql:108` agrupa por gestante, agravo e trimestre. Como a gestante tem 1..N gestações, duas gestações com o mesmo agravo alterado no mesmo trimestre caem no mesmo grupo e o `STRING_AGG` mistura filhos de gestações diferentes.
+
+**C9 (médio, verificado no código): Q17 conta agendamento vencido como presença.** `04_dql/03_consultas_avancadas.sql:70-71`: o numerador soma só `FALTOU`, mas o denominador aceita `AGENDADO` já vencido. Sem a rotina de `07_update_exemplos.sql`, o absenteísmo sai subestimado; e o dia de hoje inteiro fica fora da conta.
+
+**C10 (médio, verificado no código): Q2 não escala.** `04_dql/01_consultas_operacionais.sql:47-48` usa `LIKE N'%...%'` nas duas tabelas, com `OR`, sem `TOP`: coringa à esquerda impede seek em `ix_crianca_nome` e `ix_gestante_nome` e a ordenação percorre todo o resultado.
+
+**C11 (médio, verificado no código): carga depende da ordem do IDENTITY.** `03_dml/02_carga_cadastro.sql:45` referencia `especialidade_id` por número (1, 2, 6, 8...), que só existe pela ordem de inserção em `01_carga_dominios.sql:13`. Inserir uma especialidade no meio desloca a FK sem erro. O próprio projeto já resolve por chave natural em `03_carga_gestacao_nascimento.sql:59`, então é inconsistência interna.
+
+**C12 (baixo, verificado): README conta 20 consultas e a última é chamada de procedure.** `04_dql/03_consultas_avancadas.sql:100-103` é `EXEC relatorio.sp_atendimentos_por_especialidade`, que reproduz a Q7. São 19 SELECT mais 1 EXEC.
+
+**C13 (baixo, verificado): funções escalares linha a linha em view.** `02_views.sql:100` chama `clinico.fn_resultado_triagem` por linha de um `CROSS JOIN` de crianças por tipo de triagem, e essa função chama `fn_resultado_oximetria`. Em volume, isso aparece no dashboard.
+
+### O que os auditores aprovaram e eu confirmei
+
+- `fn_classificar_peso_ig` e `fn_resultado_oximetria` tratam NULL e devolvem AIG/PIG/GIG e NORMAL/REPETIR/ALTERADO coerentes (exercitadas na base).
+- `sp_agendar_consulta` tem `SET NOCOUNT ON`, `SET XACT_ABORT ON`, checagem de sobreposição com `UPDLOCK/HOLDLOCK` e THROW de negócio.
+- Carga com `SET IDENTITY_INSERT` sempre em par ON/OFF, tipo sanguíneo e Rh em colunas separadas respeitando o CHECK, e filhos de domínio resolvidos por sigla/código na maioria das cargas.
+- `executar_tudo.sql` respeita a ordem de dependência entre cargas.
+- Percentuais usam `100.0 *` antes da divisão, sem truncar inteiro.
+
+### Correções propostas (arquivo pronto, não aplicado)
+
+`database/02_programabilidade/05_correcoes_auditoria_proposta.sql`: trigger do agendamento com a criança na junção, `XACT_ABORT` nos três triggers de data, trigger novo de data para consulta, os dois blocos de validação da procedure, máscara de CPF na view e as versões corrigidas de Q1, Q13 e Q17. Não foi compilado (o usuário da aplicação não tem permissão de DDL); a estrutura segue a dos objetos que já funcionam no banco.
+
+## 6. Próximos passos recomendados
 
 | Ordem | Ação | Depende de |
 |---|---|---|
-| 1 | Aplicar `12_indices_fk_proposta.sql` em base de teste e comparar plano das Q1, Q6, Q17 | autorização de DDL |
-| 2 | Rotacionar a senha do `app_caderneta` e tirar o literal do script | dono |
-| 3 | Corrigir `gerar_dicionario.py` e regenerar `docs/04-dicionario-de-dados.md` | nada, é local |
-| 4 | Definir expurgo do log de auditoria | dono |
-| 5 | Decidir recovery model e backup | dono |
-| 6 | Login com `VIEW SERVER STATE` para medir índices mortos | dono |
+| 1 | Corrigir o trigger `trg_consulta_conclui_agendamento` (C1): é falha de integridade entre pacientes, não questão de estilo | nada além de autorização para DDL |
+| 2 | Validar a 1ª semana dentro da procedure (C2) e a habilitação do profissional (C3) | autorização para DDL |
+| 3 | Aplicar `12_indices_fk_proposta.sql` em base de teste e comparar plano das Q1, Q6, Q17 | autorização de DDL |
+| 4 | Corrigir Q1 (intervalo semiaberto), Q13 (agrupar por gestação) e Q17 (denominador) | nada, é arquivo de consulta |
+| 5 | Mascarar o CPF da mãe na view e decidir filtro por unidade (C6 do relatório, LGPD) | dono, envolve a API |
+| 6 | Rotacionar a senha do `app_caderneta` e tirar o literal do script | dono |
+| 7 | Corrigir `gerar_dicionario.py` e regenerar `docs/04-dicionario-de-dados.md` | nada, é local |
+| 8 | Definir expurgo do log de auditoria e o recovery model com backup | dono |
+| 9 | Login com `VIEW SERVER STATE` para medir índices mortos e plano real | dono |
 
-Nada de produção foi alterado nesta auditoria. As únicas escritas foram dentro de transação com `ROLLBACK` e a criação e remoção dos arquivos de diagnóstico fora do repositório.
+Nenhum objeto do banco foi alterado nesta auditoria. As únicas escritas na base ocorreram dentro de transação com `ROLLBACK`, e a conferência final confirmou zero linha deixada para trás. No repositório foram adicionados apenas documentos e arquivos de proposta, mais a correção do gerador de slides descrita em `docs/11-retomada-entrega-mongodb.md`.

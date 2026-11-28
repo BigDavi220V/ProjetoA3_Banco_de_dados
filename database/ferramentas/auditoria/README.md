@@ -11,6 +11,7 @@ Scripts usados na auditoria de 28/11/2026 (relatório em `docs/10-auditoria-banc
 | `integridade.sql` | Contagens de estrutura e invariantes de dados (prontuário, triagem, telefone, conselho) |
 | `integridade2.sql` | Consistência clínica entre parto, nascimento, gestação, consulta e vacina |
 | `teste-funcional.sql` | Trigger de prontuário e auditoria, CHECK da 1ª semana, horário duplicado, view de resumo |
+| `teste-achados.sql` | Prova os dois achados de maior impacto: consulta da 1ª semana sem medidas (erro 547) e consulta de outra criança concluindo o agendamento (status vira REALIZADO), com `ROLLBACK` |
 | `teste-funcional2.sql` | As 5 procedures e as 4 funções, com `ROLLBACK` no fim |
 
 Uso:
