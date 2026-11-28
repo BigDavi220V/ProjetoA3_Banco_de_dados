@@ -22,6 +22,7 @@ pausado: o painel mostrava "monitoramento pausado", que retoma sozinho na primei
 | `GET /api/v1/integracao/registros/demo-rn-001-nascimento` com `X-API-Key` | HTTP 200 com o registro |
 | `POST /api/v1/auth/login` + `GET /api/v1/dashboard` | HTTP 200, métricas reais (8 chaves, 5 tipos de evento, 2 unidades, 2 status, 1 prioridade) |
 | Suíte da plataforma (`pytest -q tests`) | 14 testes passando |
+| Build de produção da interface (`npm run build`) | `Compiled successfully` em 364 ms, TypeScript sem erro, 2 rotas estáticas geradas (28/11/2026) |
 
 ## Conteúdo atual da base
 
