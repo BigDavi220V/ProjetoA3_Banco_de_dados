@@ -24,3 +24,13 @@ npm run validate
 
 O material usa somente imagens existentes em `docs/img/`. Nenhuma credencial ou dado real deve entrar na apresentação.
 
+## Regras de layout (valem para qualquer edição futura)
+
+1. Grade única: margem de 0,75", conteúdo até 12,58", rodapé em 6,86". Nada fora disso.
+2. Escala tipográfica fechada: 8,5 / 10 / 11 / 12,5 / 15 / 26 / 34 pt. Nenhum texto abaixo de 8,5 pt.
+3. Captura de tela entra **inteira** (`contain`), nunca recortada, e a legenda fica **fora** do cartão.
+   Etiqueta sobre a imagem esconde justamente o que ela deveria mostrar.
+4. Galeria com largura proporcional ao formato de cada captura: imagem deitada fica mais larga, em pé mais
+   estreita, e todas com a mesma altura.
+5. Nada de `fit: "shrink"` para esconder excesso de texto: se não cabe, o texto está longo demais.
+6. Um acento por página (a caixa verde ou o painel escuro), nunca dois competindo.
