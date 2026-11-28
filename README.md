@@ -75,6 +75,7 @@ cadastros e relatórios dependem da conexão; `/api/health` retorna HTTP 503.
 | Instruções de execução | `docs/06-guia-vm-sqlserver-dbeaver.md` |
 | Auditoria do banco (DBA) | `docs/10-auditoria-banco-dados.md` |
 | Retomada da entrega e apresentação | `docs/11-retomada-entrega-mongodb.md` |
+| Estado verificado do MongoDB de produção | `docs/12-mongodb-estado-atual.md` |
 
 > Dados fictícios. Protótipo acadêmico, sem integração oficial com o SUS.
 
