@@ -1,5 +1,7 @@
 # PowerPoint da A3 — MongoDB
 
+Para abrir direto o slide de cada integrante: [LINKS.md](LINKS.md).
+
 O arquivo final terá seis páginas, uma para cada integrante. O texto visível é curto; a fala completa está nas notas do apresentador.
 
 ## Como apresentar sem decorar
