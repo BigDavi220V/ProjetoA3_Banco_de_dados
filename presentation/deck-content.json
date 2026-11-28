@@ -1,171 +1,96 @@
 {
   "title": "A3 — Caderneta Digital da Criança",
-  "subtitle": "Arquitetura MongoDB para inteligência e continuidade do cuidado",
+  "subtitle": "Projeto Integrador de Banco de Dados · SQL Server",
   "slides": [
     {
       "part": 1,
       "title": "Introdução e objetivo",
       "headline": "Do papel ao acompanhamento inteligente",
-      "bullets": [
-        "Informação organizada",
-        "Continuidade do cuidado",
-        "Demonstração sintética"
-      ],
-      "sourceImages": [
-        "../docs/img/tela-inicio.png"
-      ],
-      "notes": "Boa noite. O problema que a gente resolve é simples: a caderneta da criança hoje é papel, e papel se perde e não conversa entre unidades. Primeiro ponto: informação organizada, cada atendimento vira um registro digital. Segundo: continuidade do cuidado, a equipe enxerga o histórico inteiro da criança, e não só a última folha. Terceiro: tudo que vocês vão ver usa dados sintéticos, nenhum dado real de paciente. A nossa proposta não substitui o sistema oficial nem o diagnóstico do profissional: ela é uma camada que organiza o acompanhamento.",
+      "bullets": ["Informação organizada", "Continuidade do cuidado", "Demonstração sintética"],
+      "sourceImages": ["../docs/img/tela-inicio.png"],
+      "notes": "Boa noite. O problema que a gente resolve é simples: a caderneta da criança hoje é papel, e papel se perde e não conversa entre unidades. Primeiro ponto: informação organizada, cada atendimento vira um registro no banco. Segundo: continuidade do cuidado, a equipe enxerga o histórico inteiro da criança, e não só a última folha. Terceiro: tudo que vocês vão ver usa dados sintéticos, nenhum dado real de paciente. A nossa proposta não substitui o sistema oficial nem o diagnóstico do profissional: ela é uma camada que organiza o acompanhamento.",
       "analogia": "Pense na agenda do celular: o papel perde a página, o digital avisa o próximo compromisso.",
       "qa": [
-        [
-          "Isso substitui o sistema da prefeitura?",
-          "Não. A origem continua sendo o registro oficial; a nossa camada recebe os eventos e organiza o acompanhamento."
-        ],
-        [
-          "Vocês usaram dados reais de pacientes?",
-          "Não. Toda a massa é sintética, criada para demonstrar os fluxos, e cada registro é identificado como demonstração."
-        ]
+        ["Isso substitui o sistema da prefeitura?", "Não. O registro oficial continua no sistema de origem; a nossa camada organiza o acompanhamento em cima dele."],
+        ["Vocês usaram dados reais de pacientes?", "Não. Toda a massa é sintética, criada para demonstrar os fluxos, e cada registro é identificado como demonstração."]
       ],
       "emergency": "Criamos uma camada digital para organizar dados e apoiar o acompanhamento infantil.",
-      "transition": "Agora vamos mostrar como as partes técnicas trabalham juntas."
+      "transition": "Agora vamos mostrar como as entidades do modelo se ligam."
     },
     {
       "part": 2,
-      "title": "Arquitetura e MongoDB Atlas",
-      "headline": "Uma camada complementar, não substituta",
-      "bullets": [
-        "Next.js na interface",
-        "FastAPI processa eventos",
-        "MongoDB preserva histórico"
-      ],
-      "sourceImages": [
-        "../docs/img/tela-inicio.png"
-      ],
-      "notes": "A arquitetura tem quatro partes, na ordem do slide. Um: a origem, o sistema que já existe, continua dona do registro oficial. Dois: ela envia um evento em JSON para a nossa API em FastAPI, que valida e normaliza esse evento. Três: o evento é gravado no MongoDB Atlas, na base caderneta_digital, que é exclusiva do projeto. Quatro: a interface em Next.js lê a API e mostra para a equipe. O fluxo é de mão única: o MongoDB recebe evento, mas nunca escreve na origem. Por isso a gente chama de camada complementar, e não de substituição.",
-      "analogia": "É como o extrato do banco: a agência é a origem, o extrato é uma cópia organizada só para consulta.",
+      "title": "DER e relacionamentos",
+      "headline": "Mãe, gestação, criança e prontuário ligados por chave",
+      "bullets": ["Gestante 1 para N gestações", "Gêmeos = N crianças", "1 prontuário por criança"],
+      "sourceImages": ["../docs/img/der.png"],
+      "notes": "Este é o caminho do dado no nosso DER, da esquerda para a direita. Uma gestante tem uma ou várias gestações, porque a mãe pode engravidar mais de uma vez. Cada gestação tem no máximo um parto, e esse parto pode gerar mais de uma criança, que é o caso dos gêmeos. Cada criança tem exatamente um prontuário, e é o prontuário que recebe consultas, triagens e vacinas. Repare que a criança não guarda a mãe direto: ela aponta para a gestação, e a gestação aponta para a gestante. Isso evita dado repetido e erro de digitação. Todas essas ligações são chaves estrangeiras no banco.",
+      "analogia": "É uma árvore genealógica: a mãe é o tronco, cada gestação é um galho e cada criança é uma folha.",
       "qa": [
-        [
-          "Por que MongoDB e não o SQL Server que já existia?",
-          "Porque o evento chega com formato variável e a gente precisa guardar histórico e projeção; documento resolve sem migração a cada campo novo."
-        ],
-        [
-          "Se a origem ficar fora do ar, a camada para?",
-          "Não. Ela continua servindo o que já recebeu, porque não depende da origem em tempo real."
-        ]
+        ["Por que a criança não guarda o nome da mãe direto?", "Porque isso repetiria dado em cada filho e abriria espaço para divergência; a ligação é pela gestação, que aponta para a gestante."],
+        ["Como o modelo resolve gêmeos?", "Um parto gera N crianças; cada bebê tem o próprio nascimento, prontuário e triagens, e os dois apontam para a mesma gestação."]
       ],
-      "emergency": "Origem envia eventos, FastAPI valida, MongoDB armazena e Next.js apresenta.",
-      "transition": "Com a arquitetura entendida, veremos como os documentos ficam organizados."
+      "emergency": "A criança se liga à mãe pela gestação, e cada criança tem um prontuário.",
+      "transition": "Com as relações entendidas, veja como evitamos repetição."
     },
     {
       "part": 3,
-      "title": "Coleções e modelagem documental",
-      "headline": "Documentos ligados por identificadores estáveis",
-      "bullets": [
-        "Eventos e recebimentos",
-        "Projeção da criança",
-        "Monitoramento e auditoria"
-      ],
-      "sourceImages": [
-        "../docs/img/der.png"
-      ],
-      "notes": "No MongoDB a gente não usa tabela nem chave estrangeira: usa coleção de documentos. No slide estão as quatro principais. eventos_integracao, com oito documentos, guarda o evento consolidado. recebimentos_integracao guarda um recibo por tentativa de entrega, então duplicidade e correção ficam registradas. criancas, com dois documentos de demonstração, é a projeção mínima para a tela abrir rápido. monitoramentos, com nove, guarda o que precisa de ação. O que liga tudo são chaves estáveis: source_system, event_id, child_external_id e unit_external_id. E o índice único em source_system com event_id garante idempotência: o mesmo evento não entra duas vezes.",
-      "analogia": "É um fichário: cada gaveta é uma coleção, e a etiqueta é a chave que liga o exame à criança.",
+      "title": "Normalização 3FN",
+      "headline": "Nenhum dado repetido, nenhum dado fora do lugar",
+      "bullets": ["1FN: colunas atômicas", "2FN: depende da chave inteira", "3FN: nada derivado"],
+      "sourceImages": ["../docs/img/der.png"],
+      "notes": "Normalizar é tirar repetição e dado fora do lugar. Primeira forma normal: cada célula guarda um valor só. O telefone da gestante era uma lista dentro de uma coluna; virou a tabela gestante_telefone. A grade de sorologias do papel virou uma linha por agravo e trimestre. Segunda forma normal: todo atributo depende da chave inteira. Na tabela profissional_especialidade a chave é composta, e o título não depende só do profissional nem só da especialidade. Terceira forma normal: nada que dá para calcular fica guardado. O AIG, PIG ou GIG é calculado por função a partir do peso e da idade gestacional, então não existe coluna para ele. E o tipo sanguíneo da mãe fica na gestante, o do bebê fica na criança.",
+      "analogia": "É organizar a mochila por matéria: cada coisa em um lugar, e nada duplicado em dois bolsos.",
       "qa": [
-        [
-          "Sem JOIN, como vocês juntam os dados?",
-          "Cada documento carrega o contexto que a tela precisa, e a ligação entre coleções é por identificador estável."
-        ],
-        [
-          "O que acontece se o mesmo evento chegar duas vezes?",
-          "O índice único por source_system e event_id recusa a segunda gravação; o recibo da tentativa fica registrado."
-        ]
+        ["Qual foi o exemplo mais claro de 1FN no projeto?", "O telefone da gestante: era multivalorado e passou a ser tabela própria, com uma linha por número."],
+        ["O que seria uma violação de 3FN aqui?", "Guardar o AIG calculado na tabela de nascimento, porque ele depende do peso e da idade gestacional, não só da chave."]
       ],
-      "emergency": "Coleções guardam eventos, projeções e histórico sem duplicar informações.",
-      "transition": "Esses documentos só entram e saem por uma API protegida."
+      "emergency": "Cada dado em um lugar só: atômico, dependente da chave inteira e sem cálculo guardado.",
+      "transition": "Modelo normalizado, agora o banco que executa as regras."
     },
     {
       "part": 4,
-      "title": "API, integração e segurança",
-      "headline": "Acesso separado para sistemas e pessoas",
-      "bullets": [
-        "X-API-Key na integração",
-        "Sessão HttpOnly",
-        "Perfis e auditoria"
-      ],
-      "sourceImages": [
-        "../docs/img/tela-triagens.png"
-      ],
-      "notes": "Aqui a gente separa dois tipos de acesso, e é isso que os três cartões mostram. Um, sistema para sistema: a origem manda o evento com uma chave no cabeçalho, a X-API-Key; sem a chave, a requisição é recusada. Dois, pessoa para interface: o usuário faz login e recebe uma sessão assinada em cookie HttpOnly, que o JavaScript da página não consegue ler. Três, controle: cada perfil tem permissão própria e a escrita relevante vai para auditoria, com quem fez, o que fez e quando. Detalhe técnico: a senha não fica em texto, vai como hash com sal.",
-      "analogia": "É a diferença entre a chave do portão de serviço e o crachá do funcionário: cada um abre uma porta diferente.",
+      "title": "Arquitetura e SQL Server",
+      "headline": "As regras moram no banco, não só na tela",
+      "bullets": ["7 schemas e 33 tabelas", "5 views, 5 procedures, 9 triggers", "Segurança por schema"],
+      "sourceImages": ["../docs/img/tela-consulta.png"],
+      "notes": "O projeto roda em SQL Server, organizado em sete schemas: domínio, cadastro, clínico, atendimento, segurança, auditoria e relatório. São trinta e três tabelas, com quarenta e nove chaves estrangeiras e oitenta e cinco regras CHECK. Em cima disso ficam cinco views, que entregam a consulta pronta para a tela; cinco procedures, que fazem agendamento, consulta, cancelamento e inativação dentro de transação; quatro funções, que calculam idade, AIG e resultado de triagem; e nove triggers, que validam data e gravam auditoria. A segurança não é o usuário administrador: a aplicação conecta com um login próprio, com permissão por schema e sem poder alterar a auditoria.",
+      "analogia": "O banco é o cartório: a tela só pede, quem valida e registra é ele.",
       "qa": [
-        [
-          "Onde fica guardada a chave da integração?",
-          "Em variável de ambiente no servidor, nunca no código, nunca no navegador e fora do Git."
-        ],
-        [
-          "Como vocês provam que a senha está protegida?",
-          "A senha é gravada como hash PBKDF2 com sal e 310 mil iterações; não existe caminho para ler a senha de volta."
-        ]
+        ["Por que usar procedure em vez de INSERT direto?", "Porque a procedure valida regra, abre transação e devolve erro de negócio em português, sem deixar gravação pela metade."],
+        ["O que o trigger faz que o CHECK não faz?", "O CHECK compara colunas da mesma linha; o trigger compara com outra tabela, como impedir alta anterior ao nascimento."]
       ],
-      "emergency": "Integração, usuários e credenciais têm controles separados e auditáveis.",
-      "transition": "Agora vamos enxergar esses recursos funcionando nas telas."
+      "emergency": "SQL Server guarda as regras: 33 tabelas, 5 views, 5 procedures, 4 funções e 9 triggers.",
+      "transition": "Vamos ver essas regras funcionando nas telas."
     },
     {
       "part": 5,
       "title": "Demonstração do sistema",
-      "headline": "Do evento recebido à decisão operacional",
-      "bullets": [
-        "Painel e indicadores",
-        "Criança e triagens",
-        "Relatórios e auditoria"
-      ],
-      "sourceImages": [
-        "../docs/img/tela-inicio.png",
-        "../docs/img/tela-consulta.png",
-        "../docs/img/tela-relatorios.png",
-        "../docs/img/tela-triagens.png"
-      ],
-      "notes": "Na demonstração a gente segue as três imagens da esquerda para a direita. Primeiro, o painel: os indicadores são calculados a partir dos eventos que chegaram, não são número digitado. Segundo, crianças e triagens: cada criança tem a linha do tempo com nascimento, triagem e consulta, e a triagem aparece marcada quando está pendente. Terceiro, relatórios: filtro por unidade e por período, e o que foi alterado aparece na auditoria. Repare que a tela usa os mesmos números do banco: oito eventos recebidos, duas crianças de demonstração e nove monitoramentos abertos.",
+      "headline": "Do cadastro à consulta, com a regra sendo aplicada",
+      "bullets": ["Painel e indicadores", "Cadastro e triagens", "Consultas e agendamentos"],
+      "sourceImages": ["../docs/img/tela-inicio.png", "../docs/img/tela-consulta.png", "../docs/img/tela-relatorios.png", "../docs/img/tela-triagens.png"],
+      "notes": "Na demonstração a gente segue as três imagens da esquerda para a direita. Primeiro, o painel: os indicadores vêm de consulta ao banco, não são número digitado. Segundo, cadastro e triagens: cada criança tem a linha do tempo com nascimento, triagem e consulta, e a triagem aparece marcada quando está pendente. Terceiro, consultas, agendamentos e relatórios: o agendamento não deixa dois pacientes no mesmo horário do profissional, e o relatório filtra por unidade e período. Repare que a tela não calcula regra sozinha: ela mostra o que o banco validou, e o que foi alterado fica na auditoria.",
       "analogia": "É o painel do carro: você não vê o motor, mas vê temperatura e velocidade em tempo real.",
       "qa": [
-        [
-          "Esse dado da tela é real?",
-          "Não. É a massa sintética criada pelo seed, e cada registro é identificado como demonstração."
-        ],
-        [
-          "O sistema avisa quando falta uma triagem?",
-          "Sim. As regras geram monitoramentos; na base de demonstração são nove abertos, com prioridade."
-        ]
+        ["Esse dado da tela é real?", "Não. É a massa sintética criada pelos scripts de carga, e cada registro é identificado como demonstração."],
+        ["O que impede marcar dois pacientes no mesmo horário?", "O índice único do agendamento por profissional e horário, que o banco recusa na segunda gravação."]
       ],
-      "emergency": "A interface transforma eventos em painel, acompanhamento e histórico auditável.",
+      "emergency": "A tela mostra o que o banco validou: cadastro, triagem, consulta e relatório.",
       "transition": "Finalizamos mostrando como verificamos a qualidade da entrega."
     },
     {
       "part": 6,
       "title": "Testes e conclusão",
       "headline": "Validado para demonstrar, não para diagnosticar",
-      "bullets": [
-        "14 testes automatizados",
-        "8 coleções em uso",
-        "Outros bancos preservados"
-      ],
-      "sourceImages": [
-        "../docs/img/tela-relatorios.png"
-      ],
-      "notes": "Para fechar, três números na tela. Primeiro: quatorze testes automatizados, cobrindo login, idempotência, correções, filtros, regras, usuários e o seed. Segundo: oito coleções em uso, e a verificação de integridade não achou nenhum evento órfão nem monitoramento apontando para regra que não existe. Terceiro: zero inconsistência nos dados, conferido por consulta. O escopo é protótipo acadêmico: dado sintético, outros bancos preservados e uso demonstrativo, sem integração oficial com o SUS. Conclusão: está validado para demonstrar o fluxo e apoiar o acompanhamento, não para diagnosticar.",
+      "bullets": ["20 blocos de consulta", "0 inconsistência nos dados", "85 regras no banco"],
+      "sourceImages": ["../docs/img/tela-relatorios.png"],
+      "notes": "Para fechar, três números na tela. Primeiro: vinte blocos de consulta, cobrindo junções, agregação, filtro por período, CTE, PIVOT e JSON, todos executados no banco. Segundo: zero inconsistência nos dados, conferido por consulta em nove verificações, como criança ativa sem prontuário, triagem realizada sem data e consulta anterior ao nascimento. Terceiro: oitenta e cinco regras CHECK garantindo o que entra. O escopo é protótipo acadêmico: dados sintéticos e uso demonstrativo, sem integração oficial com o SUS. Conclusão: o banco está validado para demonstrar o fluxo e apoiar o acompanhamento, não para diagnosticar.",
       "analogia": "É o checklist antes do voo: ninguém decola sem conferir item por item.",
       "qa": [
-        [
-          "Quantos testes e o que eles cobrem?",
-          "Quatorze testes da API: autenticação, idempotência, correções, filtros, regras, usuários, resumos e o seed."
-        ],
-        [
-          "O que falta para virar produção?",
-          "Integração oficial com a origem, política de retenção, revisão clínica das regras e infraestrutura autorizada."
-        ]
+        ["Quantas consultas e o que elas cobrem?", "Vinte blocos: junções, agregações, filtro temporal, CTE, PIVOT, JSON e uma chamada de procedure de relatório."],
+        ["O que falta para virar produção?", "Integração oficial com a origem, política de retenção, revisão clínica das regras e infraestrutura autorizada."]
       ],
-      "emergency": "Testamos os fluxos críticos e preservamos segurança, histórico e outros bancos.",
-      "transition": "Obrigado. Estamos disponíveis para perguntas sobre arquitetura, MongoDB e demonstração."
+      "emergency": "Vinte consultas executadas, zero inconsistência e oitenta e cinco regras no banco.",
+      "transition": "Obrigado. Estamos disponíveis para perguntas sobre modelagem, SQL Server e demonstração."
     }
   ]
 }
