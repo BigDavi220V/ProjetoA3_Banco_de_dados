@@ -52,6 +52,8 @@ const soft = { type: "outer", color: "52756A", opacity: 0.12, blur: 2, angle: 45
 const T = { eyebrow: 8.5, label: 10, body: 12.5, lead: 15, title: 26, metric: 34 };
 
 const asset = (name) => resolve(here, "assets", basename(name));
+const REPO = "https://github.com/BigDavi220V/ProjetoA3_Banco_de_dados/blob/main/presentation";
+const linkDaParte = (parte) => `${REPO}/output/preview/slide-${parte}.png`;
 
 /* ---------------------------------------------------------------- base --- */
 
@@ -68,7 +70,12 @@ function base(slide, item) {
     { x: M, y: 0.52, w: 8.0, h: 0.24, fontFace: "Aptos", fontSize: T.eyebrow, valign: "mid", margin: 0 }
   );
 
-  // cabeçalho sem nome de pessoa: quem apresenta é o dono da parte, não o slide
+  // cabeçalho sem nome de pessoa; à direita, atalho clicável para a página desta parte
+  slide.addText("abrir esta parte no GitHub ↗", {
+    x: 9.7, y: 0.52, w: RIGHT - 9.7, h: 0.24, fontFace: "Aptos", fontSize: 8,
+    color: C.green, align: "right", valign: "mid", margin: 0,
+    hyperlink: { url: linkDaParte(item.part) }
+  });
 
   slide.addShape(S.line, { x: M, y: FOOT, w: W, h: 0, line: { color: C.line, pt: 0.8 } });
   slide.addText("A3 · CADERNETA DIGITAL DA CRIANÇA · MONGODB ATLAS", {
@@ -108,7 +115,9 @@ function base(slide, item) {
       item.emergency,
       "",
       "TRANSIÇÃO:",
-      item.transition
+      item.transition,
+      "",
+      `LINK DESTA PARTE (abre no navegador): ${linkDaParte(item.part)}`
     ].join("\n")
   );
 }
