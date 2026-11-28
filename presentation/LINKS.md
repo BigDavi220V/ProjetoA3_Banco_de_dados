@@ -23,6 +23,7 @@ Seis páginas, seis falas, seis pessoas. Cada linha abaixo abre exatamente o sli
 |---|---|
 | PowerPoint (6 páginas com notas) | [A3-Caderneta-Digital-MongoDB.pptx](https://github.com/BigDavi220V/ProjetoA3_Banco_de_dados/blob/main/presentation/output/A3-Caderneta-Digital-MongoDB.pptx) |
 | PDF (para projetar sem PowerPoint) | [A3-Caderneta-Digital-MongoDB.pdf](https://github.com/BigDavi220V/ProjetoA3_Banco_de_dados/blob/main/presentation/output/A3-Caderneta-Digital-MongoDB.pdf) |
+| Roteiro de bolso (7 páginas A4, fala pronta por parte) | [Roteiro-de-Bolso.pdf](https://github.com/BigDavi220V/ProjetoA3_Banco_de_dados/blob/main/presentation/output/Roteiro-de-Bolso.pdf) |
 | Como gerar o deck de novo | [presentation/README.md](https://github.com/BigDavi220V/ProjetoA3_Banco_de_dados/blob/main/presentation/README.md) |
 | Roteiro e ensaio da entrega | [docs/09-entrega-e-ensaio.md](https://github.com/BigDavi220V/ProjetoA3_Banco_de_dados/blob/main/docs/09-entrega-e-ensaio.md) |
 | Versão MongoDB da aplicação | [plataforma_saude_infantil](https://github.com/rickcruzzz/caderneta-digital-inteligencia-infantil) |

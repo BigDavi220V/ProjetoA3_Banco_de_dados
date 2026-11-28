@@ -46,3 +46,14 @@ test("usa somente ativos reais existentes e remove marcas de template", () => {
   }
 });
 
+test("cada parte tem comparação e duas perguntas prováveis respondidas", () => {
+  const deck = loadDeck();
+  for (const slide of deck.slides) {
+    assert.ok(String(slide.analogia || "").trim().length > 20, `parte ${slide.part} sem comparação`);
+    assert.ok(Array.isArray(slide.qa) && slide.qa.length === 2, `parte ${slide.part} precisa de 2 perguntas`);
+    for (const [pergunta, resposta] of slide.qa) {
+      assert.ok(pergunta.trim().length > 10, `parte ${slide.part}: pergunta curta`);
+      assert.ok(resposta.trim().split(/\s+/u).length >= 8, `parte ${slide.part}: resposta curta`);
+    }
+  }
+});

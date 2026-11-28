@@ -4,6 +4,16 @@ Para abrir direto o slide de cada integrante: [LINKS.md](LINKS.md).
 
 O arquivo final terá seis páginas, uma para cada integrante. O texto visível é curto; a fala completa está nas notas do apresentador.
 
+## Roteiro de bolso (para quem não decorou)
+
+`output/Roteiro-de-Bolso.pdf` tem 7 páginas A4: uma de como apresentar em 5 passos e uma por integrante, com a
+fala pronta, a comparação, duas perguntas prováveis com resposta e a frase de emergência. Para regerar:
+
+```bash
+node gerar-roteiro.mjs
+soffice --headless --convert-to pdf --outdir output output/Roteiro-de-Bolso.pptx
+```
+
 ## Como apresentar sem decorar
 
 1. Abra o `.pptx` no PowerPoint ou LibreOffice Impress.

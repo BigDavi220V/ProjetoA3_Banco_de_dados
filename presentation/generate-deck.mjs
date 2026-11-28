@@ -68,10 +68,7 @@ function base(slide, item) {
     { x: M, y: 0.52, w: 8.0, h: 0.24, fontFace: "Aptos", fontSize: T.eyebrow, valign: "mid", margin: 0 }
   );
 
-  slide.addText(item.presenter.toUpperCase(), {
-    x: 9.6, y: 0.52, w: RIGHT - 9.6, h: 0.24, fontFace: "Aptos", fontSize: T.eyebrow,
-    bold: true, color: C.muted, align: "right", charSpacing: 1.2, valign: "mid", margin: 0
-  });
+  // cabeçalho sem nome de pessoa: quem apresenta é o dono da parte, não o slide
 
   slide.addShape(S.line, { x: M, y: FOOT, w: W, h: 0, line: { color: C.line, pt: 0.8 } });
   slide.addText("A3 · CADERNETA DIGITAL DA CRIANÇA · MONGODB ATLAS", {
@@ -92,8 +89,27 @@ function base(slide, item) {
     bold: true, color: C.green, align: "right", valign: "mid", margin: 0
   });
 
+  const perguntas = (item.qa || [])
+    .map(([pergunta, resposta], i) => `${i + 1}) ${pergunta}\n   ${resposta}`)
+    .join("\n");
   slide.addNotes(
-    `ROTEIRO — 45 A 60 SEGUNDOS\n\n${item.notes}\n\nSE TRAVAR, DIGA:\n${item.emergency}\n\nTRANSIÇÃO:\n${item.transition}`
+    [
+      "ROTEIRO — 45 A 60 SEGUNDOS (fale devagar, um ponto por frase)",
+      "",
+      item.notes,
+      "",
+      "SE PRECISAR DE UMA COMPARAÇÃO:",
+      item.analogia || "-",
+      "",
+      "SE A BANCA PERGUNTAR:",
+      perguntas || "-",
+      "",
+      "SE TRAVAR, DIGA:",
+      item.emergency,
+      "",
+      "TRANSIÇÃO:",
+      item.transition
+    ].join("\n")
   );
 }
 
@@ -303,9 +319,9 @@ function parte5(item) {
 
   // larguras proporcionais ao formato real de cada captura: nenhuma imagem esticada
   const galeria = [
-    { arquivo: item.sourceImages[0], aspect: 1360 / 900, legenda: "Painel e indicadores" },
-    { arquivo: item.sourceImages[3], aspect: 1360 / 1495, legenda: "Crianças e triagens" },
-    { arquivo: item.sourceImages[2], aspect: 1392 / 904, legenda: "Relatórios" }
+    { arquivo: item.sourceImages[0], aspect: 1360 / 900, legenda: "01 · Painel e indicadores" },
+    { arquivo: item.sourceImages[3], aspect: 1360 / 1495, legenda: "02 · Crianças e triagens" },
+    { arquivo: item.sourceImages[2], aspect: 1392 / 904, legenda: "03 · Relatórios" }
   ];
   const gap = 0.3;
   const soma = galeria.reduce((total, g) => total + g.aspect, 0);

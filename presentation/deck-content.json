@@ -4,70 +4,99 @@
   "slides": [
     {
       "part": 1,
-      "presenter": "Integrante 1",
+      "presenter": "Quem apresenta: parte 1",
       "title": "Introdução e objetivo",
       "headline": "Do papel ao acompanhamento inteligente",
       "bullets": ["Informação organizada", "Continuidade do cuidado", "Demonstração sintética"],
       "sourceImages": ["../docs/img/tela-inicio.png"],
-      "notes": "A caderneta em papel é importante, mas pode ficar desatualizada, ser perdida e dificultar o acompanhamento entre unidades. Nossa proposta foi criar uma Caderneta Digital da Criança. Ela recebe informações do sistema oficial e organiza esses dados em painéis, monitoramentos e resumos. A aplicação ajuda a equipe a enxergar pendências e acompanhar cada criança com mais continuidade. É importante deixar claro que o sistema não substitui prontuário, avaliação profissional ou diagnóstico. Ele funciona como uma camada complementar de inteligência. Nesta apresentação usamos somente dados fictícios, preparados para demonstrar os fluxos sem expor informações reais de pacientes.",
+      "notes": "Boa noite. O problema que a gente resolve é simples: a caderneta da criança hoje é papel, e papel se perde e não conversa entre unidades. Primeiro ponto: informação organizada, cada atendimento vira um registro digital. Segundo: continuidade do cuidado, a equipe enxerga o histórico inteiro da criança, e não só a última folha. Terceiro: tudo que vocês vão ver usa dados sintéticos, nenhum dado real de paciente. A nossa proposta não substitui o sistema oficial nem o diagnóstico do profissional: ela é uma camada que organiza o acompanhamento.",
+      "analogia": "Pense na agenda do celular: o papel perde a página, o digital avisa o próximo compromisso.",
+      "qa": [
+        ["Isso substitui o sistema da prefeitura?", "Não. A origem continua sendo o registro oficial; a nossa camada recebe os eventos e organiza o acompanhamento."],
+        ["Vocês usaram dados reais de pacientes?", "Não. Toda a massa é sintética, criada para demonstrar os fluxos, e cada registro é identificado como demonstração."]
+      ],
       "emergency": "Criamos uma camada digital para organizar dados e apoiar o acompanhamento infantil.",
       "transition": "Agora vamos mostrar como as partes técnicas trabalham juntas."
     },
     {
       "part": 2,
-      "presenter": "Integrante 2",
+      "presenter": "Quem apresenta: parte 2",
       "title": "Arquitetura e MongoDB Atlas",
       "headline": "Uma camada complementar, não substituta",
       "bullets": ["Next.js na interface", "FastAPI processa eventos", "MongoDB preserva histórico"],
       "sourceImages": ["../docs/img/tela-inicio.png"],
-      "notes": "A arquitetura possui quatro partes. O sistema de origem continua responsável pelos registros oficiais. Ele envia eventos em JSON pela internet para uma API desenvolvida com FastAPI. A API valida, normaliza e transforma esses eventos em informações úteis. A interface foi construída com Next.js e consulta a mesma API, sem receber a senha do banco. A persistência usa MongoDB Atlas, na base exclusiva chamada caderneta_digital. Essa base é documental e foi escolhida para armazenar eventos, projeções e históricos com flexibilidade. Outros bancos permanecem intactos. Portanto, a solução não remove o SQL Server anterior: ela acrescenta uma camada moderna de consulta e acompanhamento.",
+      "notes": "A arquitetura tem quatro partes, na ordem do slide. Um: a origem, o sistema que já existe, continua dona do registro oficial. Dois: ela envia um evento em JSON para a nossa API em FastAPI, que valida e normaliza esse evento. Três: o evento é gravado no MongoDB Atlas, na base caderneta_digital, que é exclusiva do projeto. Quatro: a interface em Next.js lê a API e mostra para a equipe. O fluxo é de mão única: o MongoDB recebe evento, mas nunca escreve na origem. Por isso a gente chama de camada complementar, e não de substituição.",
+      "analogia": "É como o extrato do banco: a agência é a origem, o extrato é uma cópia organizada só para consulta.",
+      "qa": [
+        ["Por que MongoDB e não o SQL Server que já existia?", "Porque o evento chega com formato variável e a gente precisa guardar histórico e projeção; documento resolve sem migração a cada campo novo."],
+        ["Se a origem ficar fora do ar, a camada para?", "Não. Ela continua servindo o que já recebeu, porque não depende da origem em tempo real."]
+      ],
       "emergency": "Origem envia eventos, FastAPI valida, MongoDB armazena e Next.js apresenta.",
       "transition": "Com a arquitetura entendida, veremos como os documentos ficam organizados."
     },
     {
       "part": 3,
-      "presenter": "Integrante 3",
+      "presenter": "Quem apresenta: parte 3",
       "title": "Coleções e modelagem documental",
       "headline": "Documentos ligados por identificadores estáveis",
       "bullets": ["Eventos e recebimentos", "Projeção da criança", "Monitoramento e auditoria"],
       "sourceImages": ["../docs/img/der.png"],
-      "notes": "No MongoDB não trabalhamos com tabelas e chaves estrangeiras como no modelo relacional. Usamos coleções de documentos. A coleção eventos_integracao guarda o evento consolidado, enquanto recebimentos_integracao preserva tentativas, duplicidades e correções. A coleção criancas mantém uma projeção atual para leitura rápida. Monitoramentos registra pendências operacionais; resumos_alta guarda documentos gerados; auditoria registra ações; usuarios controla perfis; e regras_monitoramento define prazos aprovados. Os documentos são conectados por identificadores estáveis, como event_id, child_external_id e source_system. Índices únicos impedem duplicações. Se um evento corrigido chegar, o histórico permanece preservado e a projeção mais nova é atualizada.",
+      "notes": "No MongoDB a gente não usa tabela nem chave estrangeira: usa coleção de documentos. No slide estão as quatro principais. eventos_integracao, com oito documentos, guarda o evento consolidado. recebimentos_integracao guarda um recibo por tentativa de entrega, então duplicidade e correção ficam registradas. criancas, com dois documentos de demonstração, é a projeção mínima para a tela abrir rápido. monitoramentos, com nove, guarda o que precisa de ação. O que liga tudo são chaves estáveis: source_system, event_id, child_external_id e unit_external_id. E o índice único em source_system com event_id garante idempotência: o mesmo evento não entra duas vezes.",
+      "analogia": "É um fichário: cada gaveta é uma coleção, e a etiqueta é a chave que liga o exame à criança.",
+      "qa": [
+        ["Sem JOIN, como vocês juntam os dados?", "Cada documento carrega o contexto que a tela precisa, e a ligação entre coleções é por identificador estável."],
+        ["O que acontece se o mesmo evento chegar duas vezes?", "O índice único por source_system e event_id recusa a segunda gravação; o recibo da tentativa fica registrado."]
+      ],
       "emergency": "Coleções guardam eventos, projeções e histórico sem duplicar informações.",
       "transition": "Esses documentos só entram e saem por uma API protegida."
     },
     {
       "part": 4,
-      "presenter": "Integrante 4",
+      "presenter": "Quem apresenta: parte 4",
       "title": "API, integração e segurança",
       "headline": "Acesso separado para sistemas e pessoas",
       "bullets": ["X-API-Key na integração", "Sessão HttpOnly", "Perfis e auditoria"],
       "sourceImages": ["../docs/img/tela-triagens.png"],
-      "notes": "A integração e o acesso humano usam proteções diferentes. O sistema de origem envia eventos com uma X-API-Key. Já os usuários entram pela interface e recebem uma sessão assinada em cookie HttpOnly. Existem perfis de administrador, profissional e leitura, cada um com permissões específicas. Os dados recebidos passam por validação de esquema antes de chegar ao MongoDB. Reenvios iguais são idempotentes, então não criam duplicidade. Correções preservam notas e histórico. Senhas são armazenadas com salt e hash, nunca em texto puro. As variáveis com credenciais ficam fora do Git. Além disso, ações importantes são registradas na auditoria para identificar usuário, horário e alteração realizada.",
+      "notes": "Aqui a gente separa dois tipos de acesso, e é isso que os três cartões mostram. Um, sistema para sistema: a origem manda o evento com uma chave no cabeçalho, a X-API-Key; sem a chave, a requisição é recusada. Dois, pessoa para interface: o usuário faz login e recebe uma sessão assinada em cookie HttpOnly, que o JavaScript da página não consegue ler. Três, controle: cada perfil tem permissão própria e a escrita relevante vai para auditoria, com quem fez, o que fez e quando. Detalhe técnico: a senha não fica em texto, vai como hash com sal.",
+      "analogia": "É a diferença entre a chave do portão de serviço e o crachá do funcionário: cada um abre uma porta diferente.",
+      "qa": [
+        ["Onde fica guardada a chave da integração?", "Em variável de ambiente no servidor, nunca no código, nunca no navegador e fora do Git."],
+        ["Como vocês provam que a senha está protegida?", "A senha é gravada como hash PBKDF2 com sal e 310 mil iterações; não existe caminho para ler a senha de volta."]
+      ],
       "emergency": "Integração, usuários e credenciais têm controles separados e auditáveis.",
       "transition": "Agora vamos enxergar esses recursos funcionando nas telas."
     },
     {
       "part": 5,
-      "presenter": "Integrante 5",
+      "presenter": "Quem apresenta: parte 5",
       "title": "Demonstração do sistema",
       "headline": "Do evento recebido à decisão operacional",
       "bullets": ["Painel e indicadores", "Criança e triagens", "Relatórios e auditoria"],
       "sourceImages": ["../docs/img/tela-inicio.png", "../docs/img/tela-consulta.png", "../docs/img/tela-relatorios.png", "../docs/img/tela-triagens.png"],
-      "notes": "Na demonstração começamos pelo login e pelo painel principal. Ele apresenta indicadores calculados com os eventos recebidos. Depois abrimos a lista de crianças e a linha do tempo de uma criança fictícia. Na central de monitoramento mostramos uma pendência e sua atualização. Também exibimos triagens, consultas e o resumo digital de alta. A área de integração mostra o formato dos eventos JSON. Por último, o administrador pode consultar a auditoria. Um cuidado importante: ausência de evento significa apenas que nenhuma informação foi recebida. Não significa que o procedimento deixou de acontecer. As prioridades servem para organização do trabalho e não representam diagnóstico clínico.",
+      "notes": "Na demonstração a gente segue as três imagens da esquerda para a direita. Primeiro, o painel: os indicadores são calculados a partir dos eventos que chegaram, não são número digitado. Segundo, crianças e triagens: cada criança tem a linha do tempo com nascimento, triagem e consulta, e a triagem aparece marcada quando está pendente. Terceiro, relatórios: filtro por unidade e por período, e o que foi alterado aparece na auditoria. Repare que a tela usa os mesmos números do banco: oito eventos recebidos, duas crianças de demonstração e nove monitoramentos abertos.",
+      "analogia": "É o painel do carro: você não vê o motor, mas vê temperatura e velocidade em tempo real.",
+      "qa": [
+        ["Esse dado da tela é real?", "Não. É a massa sintética criada pelo seed, e cada registro é identificado como demonstração."],
+        ["O sistema avisa quando falta uma triagem?", "Sim. As regras geram monitoramentos; na base de demonstração são nove abertos, com prioridade."]
+      ],
       "emergency": "A interface transforma eventos em painel, acompanhamento e histórico auditável.",
       "transition": "Finalizamos mostrando como verificamos a qualidade da entrega."
     },
     {
       "part": 6,
-      "presenter": "Integrante 6",
+      "presenter": "Quem apresenta: parte 6",
       "title": "Testes e conclusão",
       "headline": "Validado para demonstrar, não para diagnosticar",
-      "bullets": ["14 testes automatizados", "Build de produção", "Outros bancos preservados"],
+      "bullets": ["14 testes automatizados", "8 coleções em uso", "Outros bancos preservados"],
       "sourceImages": ["../docs/img/tela-relatorios.png"],
-      "notes": "A versão MongoDB possui testes automatizados para autenticação, idempotência, correções, filtros, regras, usuários, resumos e dados de demonstração. O seed usa identificadores fixos, pode ser repetido e foi testado para não escrever em sample_mflix ou em outros bancos. Também executamos a verificação do TypeScript e o build de produção da interface. A base configurada para a aplicação é caderneta_digital. O resultado é uma arquitetura funcional para demonstração acadêmica, com interface, API, persistência documental, histórico e segurança. Como próximo passo, um uso real exigiria aprovação clínica, políticas de LGPD, retenção, infraestrutura autorizada e validação com profissionais de saúde.",
+      "notes": "Para fechar, três números na tela. Primeiro: quatorze testes automatizados, cobrindo login, idempotência, correções, filtros, regras, usuários e o seed. Segundo: oito coleções em uso, e a verificação de integridade não achou nenhum evento órfão nem monitoramento apontando para regra que não existe. Terceiro: zero inconsistência nos dados, conferido por consulta. O escopo é protótipo acadêmico: dado sintético, outros bancos preservados e uso demonstrativo, sem integração oficial com o SUS. Conclusão: está validado para demonstrar o fluxo e apoiar o acompanhamento, não para diagnosticar.",
+      "analogia": "É o checklist antes do voo: ninguém decola sem conferir item por item.",
+      "qa": [
+        ["Quantos testes e o que eles cobrem?", "Quatorze testes da API: autenticação, idempotência, correções, filtros, regras, usuários, resumos e o seed."],
+        ["O que falta para virar produção?", "Integração oficial com a origem, política de retenção, revisão clínica das regras e infraestrutura autorizada."]
+      ],
       "emergency": "Testamos os fluxos críticos e preservamos segurança, histórico e outros bancos.",
       "transition": "Obrigado. Estamos disponíveis para perguntas sobre arquitetura, MongoDB e demonstração."
     }
   ]
 }
-
