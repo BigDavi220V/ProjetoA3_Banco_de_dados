@@ -1,0 +1,3 @@
+[submodule "plataforma_saude_infantil"]
+	path = plataforma_saude_infantil
+	url = https://github.com/rickcruzzz/caderneta-digital-inteligencia-infantil.git

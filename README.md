@@ -42,7 +42,8 @@ Comece pela [documentação](docs/README.md).
 
 A evolução NoSQL do trabalho (Caderneta Digital com Next.js, FastAPI e MongoDB Atlas) mora em
 `plataforma_saude_infantil/`, publicada em
-https://github.com/rickcruzzz/caderneta-digital-inteligencia-infantil. Ela não acessa nem substitui o
+https://github.com/rickcruzzz/caderneta-digital-inteligencia-infantil. Ela entra como submódulo do
+repositório: depois do `git clone`, rode `git submodule update --init --recursive`. Ela não acessa nem substitui o
 SQL Server: a origem mantém o registro oficial e envia eventos JSON para a projeção no MongoDB.
 A apresentação em PowerPoint dessa versão está em `.worktrees/slide-a3-mongodb/presentation/`, com
 notas de cada integrante e PDF de 6 páginas.
