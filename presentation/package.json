@@ -1,0 +1,16 @@
+{
+  "name": "a3-caderneta-digital-slides",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test-content.mjs",
+    "generate": "node generate-deck.mjs",
+    "validate": "node validate-deck.mjs"
+  },
+  "dependencies": {
+    "image-size": "^2.0.2",
+    "jszip": "^3.10.1",
+    "pptxgenjs": "^4.0.1"
+  }
+}
+
