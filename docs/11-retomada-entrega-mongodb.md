@@ -36,7 +36,7 @@ Estado encontrado no worktree `.worktrees/slide-a3-mongodb`, branch `feature/sli
 
 1. Slide 3: o DER reduzido fica ilegível e a etiqueta "ORIGEM RELACIONAL PRESERVADA" cobre o rodapé do diagrama. Sugestão: usar o recorte do DER só como textura e levar o diagrama completo para uma página de apoio, ou aumentar o cartão.
 2. Slide 5: as etiquetas "02 TRIAGENS" e "04 RELATÓRIOS" cobrem o título e os filtros das próprias capturas que identificam. Sugestão: mover a etiqueta para cima do cartão, fora da imagem.
-3. `push` não foi executado, por falta de autorização explícita. O trabalho ficou na branch de trabalho já aberta no diretório principal, `melhorias/operacao-e-correcao`, que está 4 commits à frente de `origin/melhorias/operacao-e-correcao`. A branch `main` local continua no commit `465c03a`, como estava, e não foi movida.
+3. Publicação concluída em 28/11/2026, com autorização do dono: `main` e `melhorias/operacao-e-correcao` foram enviadas para https://github.com/BigDavi220V/ProjetoA3_Banco_de_dados no commit `78c3fc8`.
 4. `plataforma_saude_infantil/` continua como diretório não rastreado no repositório pai, mas tem repositório Git próprio (`db6f2ea`, árvore limpa, branch `main`).
 
 ## Como reproduzir
@@ -49,3 +49,27 @@ npm run validate
 soffice --headless --convert-to pdf --outdir output output/A3-Caderneta-Digital-MongoDB.pptx
 pdftoppm -png -r 110 output/A3-Caderneta-Digital-MongoDB.pdf output/preview/slide
 ```
+
+## Publicação de 28/11/2026
+
+| Item | Estado |
+|---|---|
+| Repositório principal | https://github.com/BigDavi220V/ProjetoA3_Banco_de_dados, `main` em `78c3fc8` |
+| Branch de trabalho | `melhorias/operacao-e-correcao` em `78c3fc8` |
+| Documentos novos no remoto | `docs/10-auditoria-banco-dados.md`, `docs/11-retomada-entrega-mongodb.md`, `database/01_ddl/12_indices_fk.sql` |
+| Versão MongoDB | submódulo `plataforma_saude_infantil` apontando para `rickcruzzz/caderneta-digital-inteligencia-infantil` no commit `db6f2ea` |
+| Apresentação | `.worktrees/slide-a3-mongodb/presentation/output/` (pptx, pdf, 6 prévias) |
+
+Depois do clone, a versão MongoDB é obtida com `git submodule update --init --recursive`.
+
+## Aplicar as correções no banco em uso
+
+As correções estão nos scripts (que usam `CREATE OR ALTER` e índices idempotentes), mas o banco local ainda está no estado anterior, porque o usuário da aplicação não tem permissão de DDL. Para aplicar como administrador:
+
+```bash
+umask 077 && printf 'MSSQL_SA_PASSWORD=%s\n' "SUA_SENHA" > ~/.config/a3-sqlserver-sa.env
+node scripts/aplicar-correcoes-banco.mjs --verificar   # mede antes, usando o usuário da aplicação
+node scripts/aplicar-correcoes-banco.mjs               # aplica funções, views, procedures, triggers e os 22 índices
+```
+
+O script mede antes e depois e só considera sucesso quando nenhuma FK fica sem índice líder e sobe exatamente um trigger. Estado medido antes da aplicação: 49 FKs, 22 sem índice líder, 9 triggers.

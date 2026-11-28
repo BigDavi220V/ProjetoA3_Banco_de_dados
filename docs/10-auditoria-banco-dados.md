@@ -145,6 +145,9 @@ Autorizadas pelo dono em 28/11/2026 e aplicadas nos arquivos canônicos, que já
 4. `04_dql`: Q1 usa intervalo semiaberto, Q2 limita a 50 linhas, Q13 agrupa por gestação, Q17 conta agendamento vencido como falta.
 5. `01_ddl/12_indices_fk.sql`: os 22 índices de FK, idempotentes.
 
+Aplicação no banco em uso: `node scripts/aplicar-correcoes-banco.mjs` (lê a senha de `~/.config/a3-sqlserver-sa.env`,
+modo 600, e mede antes e depois). O modo `--verificar` só mede e usa o usuário da aplicação.
+
 Estado verificado: as 19 consultas, a chamada de procedure e as 5 procedures continuam executando na base após as edições. Os objetos do banco em uso ainda não foram alterados: o usuário da aplicação não tem permissão de DDL, então aplicar em uma base existente é rodar `database/02_programabilidade/*.sql` e `database/01_ddl/12_indices_fk.sql` como administrador.
 
 ## 6. Próximos passos recomendados
