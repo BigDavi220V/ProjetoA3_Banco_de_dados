@@ -94,7 +94,7 @@ Feita por dois auditores especialistas em paralelo e **verificada por mim** item
 ### Achados de procedimento e trigger
 
 **C1 (alto, confirmado em teste): trigger conclui o agendamento de outra criança.**
-`02_programabilidade/04_triggers.sql:37-41` faz `JOIN inserted i ON i.agendamento_id = a.agendamento_id`, sem comparar a criança. Teste: criei agendamento para a criança A e inseri consulta da criança B apontando para esse agendamento. O INSERT foi aceito e o agendamento de A virou `REALIZADO`. A procedure protege o caso (`03_procedures.sql:167-171`), o trigger não, e ele é a última barreira para escrita fora da API.
+`02_programabilidade/04_triggers.sql:37-41` faz `JOIN inserted i ON i.agendamento_id = a.agendamento_id`, sem comparar a criança. Teste: criei agendamento para a criança A e inseri consulta da criança B apontando para esse agendamento. O INSERT foi aceito e o agendamento de A virou `REALIZADO`. A procedure protege o caso (`03_procedures.sql:167-172`), o trigger não, e ele é a última barreira para escrita fora da API.
 
 **C2 (alto, confirmado em teste): consulta da 1ª semana quebra com erro de constraint.**
 `03_procedures.sql:144-146` deixa peso, comprimento e perímetro com `= NULL`, mas o DDL exige as três para `PRIMEIRA_SEMANA` (`09_tabelas_atendimento.sql:94-95`). Teste: a procedure devolveu **erro 547** (texto técnico da constraint), não um erro de negócio, e como ela liga `XACT_ABORT ON`, a transação do chamador fica inutilizável (erro 3930). Hoje só a camada Node segura a regra.
@@ -109,7 +109,7 @@ Os triggers de data cobrem alta (`04_triggers.sql:47`), triagem (`:60`) e vacina
 `04_triggers.sql:52`, `:65` e `:78` têm `SET NOCOUNT ON` e não têm `XACT_ABORT`. O `THROW` desfaz o comando, não a transação do chamador.
 
 **C6 (baixo, confirmado em teste): JSON de sinais incompleto gera erro 515.**
-`03_procedures.sql:196-201` valida só `ISJSON`. Teste com `[{"sinal_alerta_id":1}]`, sem `presente`: erro 515 (NULL em coluna NOT NULL), mensagem técnica. Item sem `sinal_alerta_id` seria descartado em silêncio pelo modo lax do `OPENJSON`.
+`03_procedures.sql:198-201` valida só `ISJSON`. Teste com `[{"sinal_alerta_id":1}]`, sem `presente`: erro 515 (NULL em coluna NOT NULL), mensagem técnica. Item sem `sinal_alerta_id` seria descartado em silêncio pelo modo lax do `OPENJSON`.
 
 ### Achados de consulta e carga
 
