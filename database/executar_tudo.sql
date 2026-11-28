@@ -26,6 +26,7 @@
 :r 01_ddl/09_tabelas_atendimento.sql
 :r 01_ddl/10_indices.sql
 :r 01_ddl/11_alter_table_exemplos.sql
+:r 01_ddl/12_indices_fk.sql
 
 :r 02_programabilidade/01_funcoes.sql
 :r 02_programabilidade/02_views.sql

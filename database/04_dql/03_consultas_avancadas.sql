@@ -63,11 +63,16 @@ GO
 /* Q17 — Absenteísmo: % de faltas sobre os agendamentos já vencidos, por unidade */
 SELECT  u.nome AS unidade,
         COUNT(*) AS agendamentos_passados,
-        SUM(CASE WHEN a.status = 'FALTOU' THEN 1 ELSE 0 END) AS faltas,
-        CAST(100.0 * SUM(CASE WHEN a.status = 'FALTOU' THEN 1 ELSE 0 END) / COUNT(*) AS DECIMAL(5,1)) AS absenteismo_pct
+        -- agendamento vencido que ninguém marcou como REALIZADO também é falta
+        SUM(CASE WHEN a.status = 'FALTOU'
+                   OR (a.status = 'AGENDADO' AND a.data_hora < SYSDATETIME())
+                 THEN 1 ELSE 0 END) AS faltas,
+        CAST(100.0 * SUM(CASE WHEN a.status = 'FALTOU'
+                                OR (a.status = 'AGENDADO' AND a.data_hora < SYSDATETIME())
+                              THEN 1 ELSE 0 END) / COUNT(*) AS DECIMAL(5,1)) AS absenteismo_pct
 FROM atendimento.agendamento a
 JOIN cadastro.unidade_saude u ON u.unidade_id = a.unidade_id
-WHERE a.data_hora < CAST(GETDATE() AS DATE)
+WHERE a.data_hora < SYSDATETIME()
   AND a.status <> 'CANCELADO'
 GROUP BY u.nome;
 GO

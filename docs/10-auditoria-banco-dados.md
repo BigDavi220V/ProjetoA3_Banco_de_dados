@@ -39,7 +39,7 @@ Exemplos: `atendimento.consulta.profissional_id`, `atendimento.vacina_aplicada.u
 
 Por que importa: toda vez que se apaga ou atualiza a linha mãe (unidade, profissional, usuário, agravos, vacinas) o SQL Server varre a tabela filha inteira para validar a FK; e todo JOIN filha para mãe vira scan. Com 12 crianças isso não aparece, com 30 mil atendimentos de uma rede municipal aparece. O cabeçalho de `database/01_ddl/10_indices.sql` promete exatamente isso ("colunas de FK usadas em JOIN"), mas o arquivo cobre 11 das 49.
 
-Correção: `database/01_ddl/12_indices_fk_proposta.sql`, já escrito e comentado, com 22 `CREATE INDEX`. Não foi aplicado: DDL de produto é decisão do dono. Rode primeiro em base de teste.
+Correção aplicada nos scripts: `database/01_ddl/12_indices_fk.sql`, com 22 `CREATE INDEX`, blocos idempotentes e entrada no `executar_tudo.sql`. Em uma base que já existe, rode esse arquivo como administrador.
 
 ### A2 (alto): senha de login de aplicação em arquivo versionado
 
@@ -53,7 +53,7 @@ A comparação automática entre `CREATE TABLE` dos arquivos e o catálogo do ba
 
 A causa é `database/ferramentas/gerar_dicionario.py`, que lê apenas os `CREATE TABLE` e promete no docstring "o dicionário nunca fica diferente do banco": como ele ignora o `11_alter_table_exemplos.sql`, o dicionário sai desatualizado por construção. Um leitor que consultar `docs/04-dicionario-de-dados.md` não encontra `nome_social` nem `canal`.
 
-Correção: ensinar o gerador a ler também `ALTER TABLE ... ADD` e regenerar o dicionário, ou registrar as duas colunas no próprio `11_alter` com um bloco que atualize a doc.
+Corrigido: `database/ferramentas/gerar_dicionario.py` passou a ler `ALTER TABLE ... ADD` e `ALTER COLUMN`, e o dicionário foi regenerado. `nome_social`, `canal` e o tamanho novo de `clinico.gestacao.observacao` aparecem agora em `docs/04-dicionario-de-dados.md`.
 
 ### A4 (médio): log de auditoria sem política de retenção
 
@@ -135,9 +135,17 @@ Os triggers de data cobrem alta (`04_triggers.sql:47`), triagem (`:60`) e vacina
 - `executar_tudo.sql` respeita a ordem de dependência entre cargas.
 - Percentuais usam `100.0 *` antes da divisão, sem truncar inteiro.
 
-### Correções propostas (arquivo pronto, não aplicado)
+### Correções aplicadas nos scripts
 
-`database/02_programabilidade/05_correcoes_auditoria_proposta.sql`: trigger do agendamento com a criança na junção, `XACT_ABORT` nos três triggers de data, trigger novo de data para consulta, os dois blocos de validação da procedure, máscara de CPF na view e as versões corrigidas de Q1, Q13 e Q17. Não foi compilado (o usuário da aplicação não tem permissão de DDL); a estrutura segue a dos objetos que já funcionam no banco.
+Autorizadas pelo dono em 28/11/2026 e aplicadas nos arquivos canônicos, que já usam `CREATE OR ALTER`:
+
+1. `04_triggers.sql`: `trg_consulta_conclui_agendamento` passou a exigir `i.crianca_id = a.crianca_id` e ganhou `SET XACT_ABORT ON`; os três triggers de data ganharam `XACT_ABORT`; trigger novo `atendimento.trg_consulta_valida_data` rejeita consulta antes do nascimento ou futura.
+2. `03_procedures.sql`: `sp_registrar_consulta` valida a consulta da 1ª semana (erro 50023) e a habilitação do profissional na especialidade (erro 50024) antes de abrir a transação.
+3. `02_views.sql`: `mae_cpf` sai mascarado (`LEFT(3) + ****** + RIGHT(2)`).
+4. `04_dql`: Q1 usa intervalo semiaberto, Q2 limita a 50 linhas, Q13 agrupa por gestação, Q17 conta agendamento vencido como falta.
+5. `01_ddl/12_indices_fk.sql`: os 22 índices de FK, idempotentes.
+
+Estado verificado: as 19 consultas, a chamada de procedure e as 5 procedures continuam executando na base após as edições. Os objetos do banco em uso ainda não foram alterados: o usuário da aplicação não tem permissão de DDL, então aplicar em uma base existente é rodar `database/02_programabilidade/*.sql` e `database/01_ddl/12_indices_fk.sql` como administrador.
 
 ## 6. Próximos passos recomendados
 

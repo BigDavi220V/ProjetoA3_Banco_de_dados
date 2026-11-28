@@ -96,6 +96,7 @@ GO
 
 /* Q13 — Sorologias ALTERADAS no pré-natal (vigilância de transmissão vertical) */
 SELECT  ge.nome AS gestante,
+        g.gestacao_id,   -- sem a gestação, duas gestações da mesma mãe se misturam
         a.cid10, a.nome AS agravo,
         s.trimestre,
         STRING_AGG(c.nome, N', ') AS filhos
@@ -105,5 +106,6 @@ JOIN clinico.gestacao   g  ON g.gestacao_id  = s.gestacao_id
 JOIN cadastro.gestante  ge ON ge.gestante_id = g.gestante_id
 LEFT JOIN cadastro.crianca c ON c.gestacao_id = g.gestacao_id
 WHERE s.resultado = 'ALT'
-GROUP BY ge.nome, a.cid10, a.nome, s.trimestre;
+GROUP BY g.gestacao_id, ge.nome, a.cid10, a.nome, s.trimestre
+ORDER BY ge.nome, g.gestacao_id, a.cid10;
 GO

@@ -28,7 +28,9 @@ INNER JOIN cadastro.gestante      ge ON ge.gestante_id     = g.gestante_id
 INNER JOIN cadastro.profissional  p  ON p.profissional_id  = a.profissional_id
 INNER JOIN dominio.especialidade  e  ON e.especialidade_id = a.especialidade_id
 INNER JOIN cadastro.unidade_saude u  ON u.unidade_id       = a.unidade_id
-WHERE CAST(a.data_hora AS DATE) = CAST(GETDATE() AS DATE)
+-- Intervalo semiaberto: CAST na coluna impede o uso de ix_agendamento_data
+WHERE a.data_hora >= CAST(GETDATE() AS DATE)
+  AND a.data_hora <  DATEADD(DAY, 1, CAST(GETDATE() AS DATE))
 ORDER BY a.data_hora;
 GO
 
@@ -36,7 +38,7 @@ GO
    sempre lembra o nome da mãe). LIKE + collation sem acento. */
 DECLARE @busca NVARCHAR(100) = N'lopes';
 
-SELECT  c.crianca_id, c.nome, c.data_nascimento,
+SELECT  TOP (50) c.crianca_id, c.nome, c.data_nascimento,
         DATEDIFF(DAY, c.data_nascimento, GETDATE()) AS dias_de_vida,
         ge.nome AS mae, pr.numero AS prontuario
 FROM cadastro.crianca c

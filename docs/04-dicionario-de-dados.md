@@ -260,6 +260,7 @@ Mãe / gestante. Endereço (atributo composto) decomposto em colunas.
 | `uf` | CHAR(2) | não |  | DEFAULT 'BA' |  |
 | `cep` | CHAR(8) | sim | CK |  |  |
 | `unidade_referencia_id` | INT | sim | FK → cadastro.unidade_saude (unidade_id) |  |  |
+| `nome_social` | NVARCHAR(150) | sim |  |  | adicionada por ALTER TABLE (11_alter_table_exemplos.sql) |
 | `criado_em` | DATETIME | não |  | DEFAULT SYSDATETIME() |  |
 
 <details><summary>Restrições (constraints)</summary>
@@ -320,7 +321,7 @@ Cada gravidez da gestante; eixo que liga mãe, parto e filhos.
 | `gravidez_risco` | BIT | sim | CK |  |  |
 | `risco_descricao` | NVARCHAR(200) | sim |  |  |  |
 | `coombs_indireto` | VARCHAR(13) | sim | CK |  | exame da MÃE (CI do formulário) |
-| `observacao` | NVARCHAR(300) | sim |  |  |  |
+| `observacao` | NVARCHAR(500) | sim |  |  |  |
 
 <details><summary>Restrições (constraints)</summary>
 
@@ -752,6 +753,7 @@ Agenda: o que foi marcado (exclusão lógica = CANCELADO).
 | `motivo_cancelamento` | NVARCHAR(200) | sim | CK |  |  |
 | `observacao` | NVARCHAR(200) | sim |  |  |  |
 | `criado_por_usuario_id` | INT | sim | FK → seguranca.usuario (usuario_id) |  |  |
+| `canal` | VARCHAR(10) | não |  | DEFAULT SISTEMA | adicionada por ALTER TABLE (11_alter_table_exemplos.sql) |
 | `criado_em` | DATETIME | não |  | DEFAULT SYSDATETIME() |  |
 
 <details><summary>Restrições (constraints)</summary>

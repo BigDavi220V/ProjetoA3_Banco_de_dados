@@ -32,7 +32,8 @@ SELECT
     c.gestacao_id,
     ge.gestante_id,
     ge.nome                                                      AS mae_nome,
-    ge.cpf                                                       AS mae_cpf,
+    -- CPF mascarado: a listagem não precisa do número completo
+    LEFT(ge.cpf, 3) + N'******' + RIGHT(ge.cpf, 2)               AS mae_cpf,
     m.idade_mae_no_parto,
     u.unidade_id,
     u.nome                                                       AS unidade_nome,

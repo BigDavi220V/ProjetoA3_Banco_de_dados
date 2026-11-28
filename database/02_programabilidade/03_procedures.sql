@@ -174,6 +174,22 @@ BEGIN
     IF @sinais_json IS NOT NULL AND ISJSON(@sinais_json) = 0
         THROW 50022, N'Lista de sinais de alerta em formato inválido.', 1;
 
+    /* A consulta da 1ª semana exige as três medidas (mesma regra do
+       ck_consulta_medidas_1sem). Sem esta checagem o INSERT quebrava com
+       erro 547 de constraint, texto técnico para o usuário. */
+    IF @tipo_atendimento = 'PRIMEIRA_SEMANA'
+       AND (@peso_g IS NULL OR @comprimento_cm IS NULL OR @perimetro_cefalico_cm IS NULL)
+        THROW 50023, N'A consulta da 1ª semana exige peso, comprimento e perímetro cefálico.', 1;
+
+    /* Mesma habilitação que sp_agendar_consulta já exige. */
+    IF NOT EXISTS (SELECT 1
+                   FROM cadastro.profissional_especialidade pe
+                   JOIN cadastro.profissional p ON p.profissional_id = pe.profissional_id
+                   WHERE pe.profissional_id = @profissional_id
+                     AND pe.especialidade_id = @especialidade_id
+                     AND p.ativo = 1)
+        THROW 50024, N'O profissional informado não atende nesta especialidade (ou está inativo).', 1;
+
     BEGIN TRANSACTION;
 
         INSERT INTO atendimento.consulta

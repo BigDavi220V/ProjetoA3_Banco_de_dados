@@ -38,6 +38,15 @@ docs/       arquitetura do banco, DER, normalização 3FN, dicionário, guia da 
 
 Comece pela [documentação](docs/README.md).
 
+## Versão MongoDB
+
+A evolução NoSQL do trabalho (Caderneta Digital com Next.js, FastAPI e MongoDB Atlas) mora em
+`plataforma_saude_infantil/`, publicada em
+https://github.com/rickcruzzz/caderneta-digital-inteligencia-infantil. Ela não acessa nem substitui o
+SQL Server: a origem mantém o registro oficial e envia eventos JSON para a projeção no MongoDB.
+A apresentação em PowerPoint dessa versão está em `.worktrees/slide-a3-mongodb/presentation/`, com
+notas de cada integrante e PDF de 6 páginas.
+
 ## Publicação na Vercel
 
 Na raiz, execute `npm ci`, `npm test`, `npm run check` e `npm run build`.
@@ -63,6 +72,8 @@ cadastros e relatórios dependem da conexão; `/api/health` retorna HTTP 503.
 | Scripts SQL (DDL, DML, DQL) comentados | `database/` |
 | Código da aplicação comentado | `backend/src`, `frontend/` |
 | Instruções de execução | `docs/06-guia-vm-sqlserver-dbeaver.md` |
+| Auditoria do banco (DBA) | `docs/10-auditoria-banco-dados.md` |
+| Retomada da entrega e apresentação | `docs/11-retomada-entrega-mongodb.md` |
 
 > Dados fictícios. Protótipo acadêmico, sem integração oficial com o SUS.
 

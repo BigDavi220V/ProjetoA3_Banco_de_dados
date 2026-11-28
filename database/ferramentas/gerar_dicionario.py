@@ -80,5 +80,50 @@ for arq in sorted(glob.glob(os.path.join(RAIZ, 'database/01_ddl/*_tabelas_*.sql'
             r = ', '.join(sorted(regras.get(nome, set())))
             out.append(f'| `{nome}` | {tipo} | {nulo} | {r} | {padrao} | {coment} |')
         out += ['', '<details><summary>Restrições (constraints)</summary>', '', '```sql', *cons, '```', '</details>', '']
-open(os.path.join(RAIZ, 'docs/04-dicionario-de-dados.md'), 'w', encoding='utf8').write('\n'.join(out))
-print('Dicionário gerado.')
+# ---------------------------------------------------------------------------
+# Colunas que nascem depois, em 11_alter_table_exemplos.sql: o laço acima lê
+# só os CREATE TABLE, então sem esta passada o dicionário nasce incompleto
+# (foi o que a auditoria de 28/11/2026 encontrou com nome_social e canal).
+# ---------------------------------------------------------------------------
+alter = os.path.join(RAIZ, 'database/01_ddl/11_alter_table_exemplos.sql')
+texto = '\n'.join(out)
+if os.path.exists(alter):
+    sql_alter = open(alter, encoding='utf8').read()
+
+    def injeta_linha(texto, tabela, linha_md):
+        marca = '## `%s`' % tabela
+        if marca not in texto:
+            return texto
+        inicio = texto.index(marca)
+        detalhe = texto.index('<details>', inicio)
+        antes, depois = texto[:detalhe], texto[detalhe:]
+        pos = antes.rstrip('\n').rfind('\n')
+        return antes[:pos + 1] + linha_md + '\n' + antes[pos + 1:] + depois
+
+    for m in re.finditer(r'ALTER TABLE\s+(\w+\.\w+)\s+ADD\s+(\w+)\s+([A-Z]+(?:\(\d+(?:,\s*\d+)?\))?)([^;]*);', sql_alter, re.S):
+        tabela, coluna, tipo, resto = m.groups()
+        resto_plano = re.sub(r'\s+', ' ', resto)
+        nulo = 'não' if 'NOT NULL' in resto_plano else 'sim'
+        padrao = ''
+        dm = re.search(r"DEFAULT\s*\(?'?([^,')]+)'?\)?", resto_plano)
+        if dm:
+            padrao = 'DEFAULT ' + dm.group(1).strip()
+        texto = injeta_linha(
+            texto, tabela,
+            '| `%s` | %s | %s |  | %s | adicionada por ALTER TABLE (11_alter_table_exemplos.sql) |'
+            % (coluna, tipo, nulo, padrao))
+
+    for m in re.finditer(r'ALTER TABLE\s+(\w+\.\w+)\s+ALTER COLUMN\s+(\w+)\s+([A-Z]+\(\d+(?:,\s*\d+)?\))', sql_alter):
+        tabela, coluna, tipo = m.groups()
+        padrao_linha = re.compile(r'(\| `%s` \| )([A-Z]+\(\d+(?:,\s*\d+)?\))( \|)' % coluna)
+        inicio = texto.find('## `%s`' % tabela)
+        if inicio == -1:
+            continue
+        fim = texto.find('<details>', inicio)
+        bloco = texto[inicio:fim]
+        bloco_novo = padrao_linha.sub(lambda x: x.group(1) + tipo + x.group(3), bloco, count=1)
+        if bloco_novo != bloco:
+            texto = texto[:inicio] + bloco_novo + texto[fim:]
+
+open(os.path.join(RAIZ, 'docs/04-dicionario-de-dados.md'), 'w', encoding='utf8').write(texto)
+print('Dicionário gerado (inclui colunas criadas por ALTER TABLE).')

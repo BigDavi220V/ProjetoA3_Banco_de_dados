@@ -34,10 +34,15 @@ AFTER INSERT
 AS
 BEGIN
     SET NOCOUNT ON;
+    SET XACT_ABORT ON;   -- erro aqui desfaz a transação inteira do chamador
+    -- a criança da consulta tem de ser a mesma do agendamento: sem isso,
+    -- uma consulta de outro paciente fecharia este horário como REALIZADO
     UPDATE a
        SET a.status = 'REALIZADO'
     FROM atendimento.agendamento a
-    JOIN inserted i ON i.agendamento_id = a.agendamento_id
+    JOIN inserted i
+      ON i.agendamento_id = a.agendamento_id
+     AND i.crianca_id     = a.crianca_id
     WHERE a.status = 'AGENDADO';
 END;
 GO
@@ -50,6 +55,7 @@ AFTER INSERT, UPDATE
 AS
 BEGIN
     SET NOCOUNT ON;
+    SET XACT_ABORT ON;
     IF EXISTS (SELECT 1 FROM inserted i
                JOIN cadastro.crianca c ON c.crianca_id = i.crianca_id
                WHERE i.data_alta < c.data_nascimento)
@@ -63,6 +69,7 @@ AFTER INSERT, UPDATE
 AS
 BEGIN
     SET NOCOUNT ON;
+    SET XACT_ABORT ON;
     IF EXISTS (SELECT 1 FROM inserted i
                JOIN cadastro.crianca c ON c.crianca_id = i.crianca_id
                WHERE i.data_realizacao < c.data_nascimento)
@@ -76,11 +83,31 @@ AFTER INSERT, UPDATE
 AS
 BEGIN
     SET NOCOUNT ON;
+    SET XACT_ABORT ON;
     IF EXISTS (SELECT 1 FROM inserted i
                JOIN cadastro.crianca c ON c.crianca_id = i.crianca_id
                WHERE i.data_aplicacao < c.data_nascimento
                   OR i.data_aplicacao > CAST(GETDATE() AS DATE))
         THROW 50052, N'Data de aplicação da vacina inválida (antes do nascimento ou no futuro).', 1;
+END;
+GO
+
+/* 3.1) A mesma regra de data que vale para alta, triagem e vacina
+        precisava valer para a tabela mais usada: atendimento.consulta.
+        CHECK não consegue comparar com outra tabela, então é trigger.
+        Vale para qualquer caminho de escrita, inclusive fora da API.     */
+CREATE OR ALTER TRIGGER atendimento.trg_consulta_valida_data
+ON atendimento.consulta
+AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    IF EXISTS (SELECT 1 FROM inserted i
+               JOIN cadastro.crianca c ON c.crianca_id = i.crianca_id
+               WHERE i.data_consulta < c.data_nascimento
+                  OR i.data_consulta > DATEADD(DAY, 1, CAST(GETDATE() AS DATE)))
+        THROW 50053, N'A data da consulta não pode ser anterior ao nascimento nem futura.', 1;
 END;
 GO
 
