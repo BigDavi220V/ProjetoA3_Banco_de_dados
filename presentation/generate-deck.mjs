@@ -52,8 +52,17 @@ const soft = { type: "outer", color: "52756A", opacity: 0.12, blur: 2, angle: 45
 const T = { eyebrow: 8.5, label: 10, body: 12.5, lead: 15, title: 26, metric: 34 };
 
 const asset = (name) => resolve(here, "assets", basename(name));
-const REPO = "https://github.com/BigDavi220V/ProjetoA3_Banco_de_dados/blob/main/presentation";
-const linkDaParte = (parte) => `${REPO}/output/preview/slide-${parte}.png`;
+// Cada parte abre, dentro do repositório do sistema, o arquivo que ela explica.
+const SISTEMA = "https://github.com/rickcruzzz/caderneta-digital-inteligencia-infantil/blob/main";
+const ARQUIVO_DA_PARTE = {
+  1: "README.md",                    // o que o sistema é
+  2: "CONTRATO_INTEGRACAO.md",       // fluxo de eventos, origem -> API -> MongoDB
+  3: "api/database.py",              // coleções e índices
+  4: "api/security.py",              // chave, sessão e hash de senha
+  5: "app/page.tsx",                 // o painel do sistema
+  6: "tests"                         // pasta de testes
+};
+const linkDaParte = (parte) => `${SISTEMA}/${ARQUIVO_DA_PARTE[parte] || ""}`;
 
 /* ---------------------------------------------------------------- base --- */
 
@@ -71,7 +80,7 @@ function base(slide, item) {
   );
 
   // cabeçalho sem nome de pessoa; à direita, atalho clicável para a página desta parte
-  slide.addText("abrir esta parte no GitHub ↗", {
+  slide.addText("abrir esta parte no sistema ↗", {
     x: 9.7, y: 0.52, w: RIGHT - 9.7, h: 0.24, fontFace: "Aptos", fontSize: 8,
     color: C.green, align: "right", valign: "mid", margin: 0,
     hyperlink: { url: linkDaParte(item.part) }
