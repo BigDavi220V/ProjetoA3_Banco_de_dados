@@ -49,7 +49,7 @@ async function agendar(a, usuarioId, tx) {
   {
     crianca_id: a.crianca_id, profissional_id: a.profissional_id,
     especialidade_id: a.especialidade_id, unidade_id: a.unidade_id,
-    data_hora: a.data_hora, tipo_atendimento: a.tipo_atendimento,
+    data_hora: a.data_hora ? new Date(a.data_hora) : null, tipo_atendimento: a.tipo_atendimento,
     local_atendimento: a.local_atendimento || 'UNIDADE', duracao_min: a.duracao_min || 30,
     observacao: a.observacao, usuario_id: usuarioId,
   }, tx);
